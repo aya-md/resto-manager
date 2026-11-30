@@ -106,3 +106,101 @@ Les versions actuelles de Doctrine, de Symfony UX et de PHPUnit exigent PHP 8.4 
 - Les fichiers versionnés (`.env`, `.env.dev`) ne contiennent que des valeurs factices. Les vraies valeurs sont dans `.env.local`, ignoré par Git. Le fichier `.env.example` liste les variables à renseigner.
 - L'installateur Symfony avait généré un `APP_SECRET` de développement dans `.env.dev`, inclus dans le premier commit. Il a été retiré et remplacé par un nouveau secret, stocké dans `.env.local` ; l'ancien n'est plus utilisé nulle part.
 - L'historique n'est pas réécrit, conformément aux règles du défi (pas de rebase ni de force-push). Le risque est faible : il s'agissait d'un secret de développement, jamais utilisé en production.
+
+---
+
+## 2026-11-30 — Révisions issues de la séance « grill-me »
+
+Avant d'écrire le moindre code, une séance de questions-réponses avec l'IA a passé en revue chaque partie de la conception. Les décisions ci-dessous précisent ou révisent les entrées précédentes. Les entrées précédentes ne sont pas réécrites, pour garder la trace de l'évolution.
+
+### R1. Ingrédients et fournisseurs
+- Un seul fournisseur par défaut, facultatif, par ingrédient.
+- La suppression d'un ingrédient utilisé (fiche technique, mouvements) est refusée par la clé étrangère, avec un message clair. L'archivage est reporté au backlog.
+- Le nom d'un ingrédient est unique.
+- **Révision de Q1 : coût initial.** `unitCost` reste vide tant qu'aucun achat n'a été réceptionné, et le stock n'augmente que par un achat réceptionné. Tout stock a donc un coût réel, par construction. Un plat dont un ingrédient n'a pas encore de prix affiche « Marge non calculable ». Si le stock est nul ou le coût vide au moment d'une réception, le nouveau coût est égal au prix d'achat.
+  *Alternative écartée :* un coût estimé saisi à la création. Ce serait un chiffre inventé qui fausserait toutes les marges.
+
+### R2. Fiches techniques
+- Une ligne qui utilise une préparation doit avoir une unité de même nature que son rendement (volume, masse ou pièce).
+- Aucune conversion masse ↔ volume, faute de densité. Unités acceptées : kg, g, l, cl, ml, pièce. Les fractions de pièce sont autorisées (0,5 citron).
+- La disponibilité et le coût additionnent les besoins **par ingrédient**, qu'ils soient directs ou issus d'une préparation. Un même ingrédient ne peut pas figurer deux fois en direct dans un plat.
+- Un plat a au moins une ligne de fiche technique.
+- Modifier une fiche technique n'affecte pas les commandes déjà envoyées (stock déjà décrémenté, coût figé). Pas de versionnage des fiches.
+
+### R3. Plats et menus
+- Catégories fixes (énumération) : entrée, plat, dessert, boisson.
+- Le changement de saison passe par l'indicateur `active`. Une entité « Saison » est reportée au backlog.
+- Un prix de vente inférieur au coût est autorisé (choix commercial possible), mais signalé en rouge sur le tableau de bord.
+- Menu : le client choisit exactement un plat par catégorie présente dans le menu. Les plats inactifs ou indisponibles ne sont pas proposés.
+- Répartition du prix du menu au prorata des prix à la carte. Le dernier plat reçoit le reliquat, pour que la somme soit égale au prix du menu au centime près.
+
+### R4. Commandes (précise D3)
+- Une seule commande par table, ouverte pendant tout le repas. Une table ne peut pas avoir deux commandes ouvertes.
+- Statuts d'une ligne : `draft` (panier du serveur) → `pending` (envoyée en cuisine) → `in_progress` → `ready` → `served`, plus `cancelled`. Statuts d'une commande : `open`, `closed`.
+- Le stock est décrémenté au passage `draft` → `pending`.
+- Transitions autorisées :
+  - cuisine : `pending` → `in_progress` → `ready` ;
+  - serveur : `ready` → `served` ;
+  - annulation d'une ligne `pending` par le serveur : le stock est restitué ;
+  - annulation d'une ligne `in_progress` par la cuisine ou le gérant : pas de restitution ;
+  - aucun retour en arrière.
+- La disponibilité est revérifiée au moment de l'envoi, dans une transaction. S'il manque un plat, l'envoi est refusé en bloc, avec un message qui nomme le plat.
+- Concurrence : verrou pessimiste (`PESSIMISTIC_WRITE`) sur les ingrédients concernés, toujours pris dans le même ordre (par identifiant) pour éviter les interblocages. Cette partie est limitée à 30 minutes de travail ; au-delà, le risque est documenté et le verrou passe au backlog.
+- Une ligne porte une quantité. Les plats d'un menu ont une quantité de 1.
+- Une commande ne peut être clôturée que si toutes ses lignes sont servies ou annulées. Pas d'encaissement.
+
+### R5. Achats
+- Pas de réception partielle : le gérant corrige les quantités réellement livrées, puis valide. Un achat réceptionné n'est plus modifiable ; toute correction passe par une perte ou un inventaire.
+- Le prix est saisi par unité d'achat (85 DH le kg), puis converti en coût par unité de base (0,085 DH le g).
+- Suggestions de réapprovisionnement : si le stock est inférieur ou égal au seuil, proposer de remonter à deux fois le seuil, regroupé par fournisseur. Une version fondée sur la consommation réelle est reportée au backlog.
+- Seul le gérant gère les achats.
+
+### R6. Pertes et inventaire
+- Les pertes sont saisies par la cuisine ou le gérant : ingrédient, quantité avec son unité, motif, commentaire facultatif.
+- Le stock théorique d'un inventaire est un instantané pris au démarrage. La validation est refusée si un mouvement de stock a eu lieu depuis sur un ingrédient compté.
+- L'inventaire liste tous les ingrédients. Une ligne vide signifie « non compté » et ne crée aucun ajustement.
+- L'écart est affiché en unité de base, en dirhams et en pourcentage. Les écarts supérieurs à 5 % sont mis en évidence, avec un total valorisé.
+- Un excédent sur un ingrédient jamais acheté est refusé (cohérent avec R1).
+- Les ajustements sont valorisés au coût moyen et ne le modifient pas : seuls les achats modifient le coût moyen.
+
+### R7. Utilisateurs et rôles
+- `ROLE_MANAGER` inclut `ROLE_WAITER` et `ROLE_KITCHEN` (hiérarchie des rôles de Symfony).
+
+| | Serveur | Cuisine | Gérant |
+|---|---|---|---|
+| Prise de commande (prendre, envoyer, servir, annuler `pending`) | ✅ | | ✅ |
+| Écran cuisine (`pending` → `in_progress` → `ready`, annuler `in_progress`) | | ✅ | ✅ |
+| Saisir une perte | | ✅ | ✅ |
+| Back-office (carte, fiches techniques, ingrédients, fournisseurs) | | | ✅ |
+| Achats, inventaire, tableau de bord | | | ✅ |
+
+- Les comptes sont créés par les données de démonstration. La création de comptes depuis le back-office sera ajoutée à la fin du niveau 3 si le temps le permet.
+- Connexion par formulaire (e-mail et mot de passe). Après connexion, chaque rôle arrive sur son écran : prise de commande, écran cuisine ou tableau de bord.
+- Tout serveur peut servir toute table. Le serveur qui ouvre la commande est enregistré.
+- L'écran cuisine se rafraîchit toutes les 5 secondes avec Turbo.
+  *Alternative écartée :* Mercure (temps réel). Il demande un service Docker supplémentaire et met le niveau 5 en risque.
+
+### R8. Données de démonstration
+- Restaurant marocain-méditerranéen à Agadir : 20 plats, 5 préparations de base (sauce tomate, pâte à pizza, pâte brisée, fond de volaille, chermoula), une cinquantaine d'ingrédients, 4 fournisseurs, 2 menus.
+- Comptes de démonstration : 1 gérant, 2 serveurs, 1 cuisinier. Le mot de passe de démonstration est indiqué dans INSTALL.md : ce sont des identifiants de démonstration exigés par le sujet, pas des secrets.
+- Un historique d'environ 14 jours (achats réceptionnés, commandes servies, pertes, un inventaire validé) est généré **via nos propres services**, pour que stock, mouvements et coûts soient cohérents par construction. Les dates passées sont gérées par le composant Clock de Symfony.
+- Situations de démonstration prévues : un ingrédient sous son seuil (suggestion de réapprovisionnement) et un ingrédient en rupture (plat indisponible).
+- `doctrine-fixtures-bundle`, données écrites à la main, sans Faker (des noms de plats aléatoires seraient absurdes).
+
+### R9. Tests
+- Base de test séparée (`resto_test`), remise à zéro entre chaque test par `dama/doctrine-test-bundle` (chaque test s'exécute dans une transaction annulée).
+- Tests unitaires : conversion d'unités, coût moyen pondéré, répartition du prix des menus, écart d'inventaire, suggestion de réapprovisionnement.
+- Tests d'intégration : décrément du stock à l'envoi (y compris via les préparations), indisponibilité d'un plat, refus d'envoi en cas de stock insuffisant, restitution ou non à l'annulation, refus d'une perte supérieure au stock, validation de l'inventaire et son refus si le stock a bougé.
+- Tests fonctionnels : contrôle d'accès par rôle.
+- Chaque test est écrit avec son service, jamais tout à la fin. Les tests de la conversion d'unités et du coût moyen sont écrits avant le code.
+- Objectif : chaque règle du niveau 2 est couverte par au moins un test. Le README indique quel test couvre quelle règle.
+- Intégration continue (GitHub Actions) : après Docker, si le temps le permet.
+
+### Backlog (si le temps le permet)
+- Archivage des ingrédients au lieu du refus de suppression.
+- Entité « Saison » pour préparer la carte suivante à l'avance.
+- Suggestions de réapprovisionnement fondées sur la consommation réelle.
+- Consultation des fiches techniques en lecture seule par la cuisine.
+- Mercure pour un écran cuisine en temps réel.
+- Intégration continue avec GitHub Actions.
+- Niveau 4 (allergènes via Open Food Facts).
