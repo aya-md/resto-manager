@@ -33,7 +33,7 @@ erDiagram
         enum baseUnit "g | ml | piece"
         float stockQuantity "toujours en unité de base"
         float alertThreshold "seuil de réapprovisionnement"
-        float unitCost "coût moyen pondéré par unité de base"
+        float unitCost "coût moyen pondéré, vide avant le 1er achat"
     }
     PREPARATION {
         string name "sauce, pâte, fond"
@@ -66,12 +66,12 @@ erDiagram
     }
     CUSTOMER_ORDER {
         int tableNumber
-        enum status "open | sent | closed"
+        enum status "open | closed"
         datetime createdAt
     }
     ORDER_ITEM {
         int quantity
-        enum status "pending | in_progress | ready | served | cancelled"
+        enum status "draft | pending | in_progress | ready | served | cancelled"
         int unitPriceCents "instantané du prix"
         float unitCost "instantané du coût"
     }
@@ -145,6 +145,23 @@ Un plat est disponible si, pour chaque ingrédient brut nécessaire (directement
 
 ### 9. `CustomerOrder` plutôt que `Order`
 `ORDER` est un mot réservé en SQL. Une table `order` casse les requêtes MySQL, d'où le nom `CustomerOrder` (table `customer_order`).
+
+### 10. Cycle de vie d'une ligne de commande
+
+```mermaid
+stateDiagram-v2
+    [*] --> draft : ajout au panier (serveur)
+    draft --> pending : envoi en cuisine, stock décrémenté
+    pending --> in_progress : la cuisine commence
+    in_progress --> ready : la cuisine termine
+    ready --> served : le serveur sert
+    pending --> cancelled : annulation (stock restitué)
+    in_progress --> cancelled : annulation (stock non restitué)
+    served --> [*]
+    cancelled --> [*]
+```
+
+Une commande reste `open` pendant tout le repas et passe à `closed` quand toutes ses lignes sont servies ou annulées. Voir DECISIONS.md, R4.
 
 ## Évolutions prévues
 - **Niveau 4 (allergènes)** : ajout sur `Ingredient` d'un code-barres, d'une liste d'allergènes (JSON) et de la source de l'information (Open Food Facts ou saisie manuelle), via une migration dédiée.
