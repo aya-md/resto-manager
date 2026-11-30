@@ -204,3 +204,17 @@ Avant d'écrire le moindre code, une séance de questions-réponses avec l'IA a 
 - Mercure pour un écran cuisine en temps réel.
 - Intégration continue avec GitHub Actions.
 - Niveau 4 (allergènes via Open Food Facts).
+
+---
+
+## 2026-11-30 — Décisions prises pendant le codage
+
+### R10. Suppression d'un fournisseur
+Un ingrédient perd simplement son fournisseur par défaut (`ON DELETE SET NULL`). Le fournisseur par défaut est facultatif, et il ne sert qu'aux suggestions de réapprovisionnement. Un fournisseur qui a des achats restera protégé par la relation `Purchase`, ajoutée plus tard.
+
+### R11. Où vivent les règles des fiches techniques
+Les règles R2 sont écrites dans les entités (`getRuleViolations()`) et dans la classe `App\Validator\RecipeRules`, qui regroupe les règles communes aux plats et aux préparations. Le validateur de Symfony se contente de rapporter ces erreurs (`#[Assert\Callback]`).
+*Pourquoi :* les tests restent de vrais tests unitaires, sans base de données. Passer par le validateur complet aurait exigé une base, à cause de la contrainte `UniqueEntity`.
+
+### R12. Erreurs d'arrondi sur le stock
+Un stock compris entre −0,000001 et +0,000001 est ramené à zéro. Une sortie n'est refusée que si elle rend le stock inférieur à −0,000001. Sans cette tolérance, consommer 0,3 après avoir reçu 0,1 puis 0,2 échouerait ou laisserait un stock résiduel de 0,0000000000000000555.
