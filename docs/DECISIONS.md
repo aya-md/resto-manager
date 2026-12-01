@@ -218,3 +218,17 @@ Les règles R2 sont écrites dans les entités (`getRuleViolations()`) et dans l
 
 ### R12. Erreurs d'arrondi sur le stock
 Un stock compris entre −0,000001 et +0,000001 est ramené à zéro. Une sortie n'est refusée que si elle rend le stock inférieur à −0,000001. Sans cette tolérance, consommer 0,3 après avoir reçu 0,1 puis 0,2 échouerait ou laisserait un stock résiduel de 0,0000000000000000555.
+
+### R13. Prix d'un plat figé à l'ajout au panier
+Le prix d'une ligne de commande est figé quand le serveur ajoute le plat au panier, et non à l'envoi en cuisine. Un prix qui changerait entre les deux surprendrait le serveur et le client. Le **coût**, lui, reste figé à l'envoi (Q1), car c'est à ce moment que le stock est consommé.
+
+### R14. Entités construites avec leurs données obligatoires
+Une commande, une ligne de commande, un achat, un inventaire et un mouvement de stock reçoivent leurs données obligatoires (table, serveur, fournisseur, date…) dans leur constructeur. Un objet incomplet ne peut donc pas exister. La date est toujours fournie par l'appelant, via l'horloge de Symfony (`ClockInterface`), pour dater les données de démonstration et figer l'heure dans les tests (R8).
+*Conséquence :* pour créer un achat depuis le back-office, le contrôleur EasyAdmin devra construire l'objet lui-même (méthode `createEntity`).
+
+### R15. Mouvements de stock immuables
+Un mouvement de stock n'a aucun setter : une erreur se corrige par un nouveau mouvement, jamais en modifiant l'historique. Son constructeur vérifie la cohérence du signe (un achat entre du stock, une consommation ou une perte en sort) et impose un motif pour une perte, et seulement pour une perte (Q2).
+
+### R16. Cycle de vie dans les énumérations
+Les transitions autorisées d'une ligne de commande sont décrites dans l'énumération `OrderItemStatus` (`allowedNext()`), et l'entité refuse toute autre transition. Passer en « envoyé » n'est possible que par `markSent()`, qui fige le coût.
+*Alternative écartée :* le composant Workflow de Symfony, plus puissant mais configuré en YAML, disproportionné pour six statuts.
