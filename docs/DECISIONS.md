@@ -246,3 +246,10 @@ Les ingrédients sont verrouillés dans un ordre fixe (par identifiant) pour év
 
 ### R18. L'annulation restitue exactement ce qui a été consommé
 Annuler un plat envoyé mais pas encore en préparation crée, pour chaque mouvement de consommation de cette ligne, un mouvement de restitution de même quantité et de même coût. On ne recalcule pas à partir de la fiche technique, qui a pu changer entre-temps (R2).
+
+### R19. Données de démonstration
+- Générées par `doctrine:fixtures:load` en appelant nos propres services : réception des achats, commandes, envoi en cuisine, pertes, inventaire. L'horloge globale de Symfony (`Clock::set`) est avancée pas à pas pour dater chaque action sur les 14 derniers jours.
+- L'historique est « aléatoire » mais reproductible : le générateur est initialisé avec une graine fixe (`mt_srand(2026)`). Les plats sont tirés selon une popularité, pour que le tableau de bord ait des meilleures ventes nettes.
+- Le réassort de J-7 se fait à des prix 10 % plus élevés, ce qui fait varier le coût moyen pondéré.
+- Situations de démonstration : feuilles de brick périmées (briouates et pastilla indisponibles), menthe et citrons confits sous leur seuil (suggestions de réassort), un inventaire validé avec un écart supérieur à 5 % (oignons), et un service en cours aujourd'hui (tables 3, 8 et 12).
+- Comptes : `gerant@resto.test`, `serveur1@resto.test`, `serveur2@resto.test`, `cuisine@resto.test`, mot de passe de démonstration `demo1234`.
