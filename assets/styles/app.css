@@ -1,3 +1,77 @@
-body {
-    background-color: skyblue;
+/* Feuille de style unique des écrans de salle, de cuisine et du tableau de bord. */
+:root {
+    --accent: #b5532c;        /* terre cuite */
+    --accent-dark: #8f3f20;
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --text: #2b2420;
+    --muted: #7a6f66;
+    --border: #e6ddd2;
+    --ok: #2f7d4f;
+    --warn: #b7791f;
+    --danger: #b42318;
+    --info: #2b6cb0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--text);
+    background: var(--bg);
 }
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+a { color: var(--accent); }
+h1 { margin: 0 0 1rem; font-size: 1.6rem; }
+h2 { margin: 1.5rem 0 .75rem; font-size: 1.2rem; }
+code { background: #f1ebe3; padding: 0 .25rem; border-radius: 4px; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 1.5rem; }
+.muted { color: var(--muted); }
+.small { font-size: .85rem; }
+
+/* Barre du haut */
+.topbar { display: flex; align-items: center; gap: 1.5rem; padding: .75rem 1.5rem; background: var(--text); color: #fff; }
+.topbar a { color: #fff; text-decoration: none; }
+.topbar .brand { font-weight: 700; }
+.topbar nav { display: flex; gap: 1rem; flex: 1; }
+.topbar nav a { opacity: .85; }
+.topbar nav a:hover { opacity: 1; text-decoration: underline; }
+.topbar .user { font-size: .9rem; opacity: .9; }
+
+/* Messages */
+.flash { padding: .75rem 1rem; border-radius: 8px; margin: 0 0 1rem; border: 1px solid; }
+.flash-success { background: #e9f6ee; border-color: #b6e0c5; color: var(--ok); }
+.flash-danger, .flash-error { background: #fdecea; border-color: #f5c2bd; color: var(--danger); }
+.flash-warning { background: #fdf4e3; border-color: #f2d7a6; color: var(--warn); }
+
+/* Cartes, grilles */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+/* Formulaires et boutons */
+label { display: block; margin: .75rem 0 .25rem; font-weight: 600; }
+input, select { width: 100%; padding: .55rem .7rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem; background: #fff; }
+.button, button { display: inline-block; padding: .55rem 1rem; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font-size: .95rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+.button:hover, button:hover { background: var(--accent-dark); }
+.button.secondary, button.secondary { background: #efe7dd; color: var(--text); }
+.button.danger, button.danger { background: var(--danger); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+form.inline { display: inline; }
+
+/* Tableaux */
+table { width: 100%; border-collapse: collapse; background: var(--card); }
+th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid var(--border); }
+th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
+tr.negative td { color: var(--danger); }
+
+/* Badges de statut */
+.badge { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .8rem; font-weight: 600; background: #efe7dd; }
+.badge-draft { background: #efe7dd; color: var(--muted); }
+.badge-pending { background: #fdf4e3; color: var(--warn); }
+.badge-in_progress { background: #e8f0fb; color: var(--info); }
+.badge-ready { background: #e9f6ee; color: var(--ok); }
+.badge-served, .badge-cancelled { background: #f1f1f1; color: var(--muted); }
+.badge-unavailable { background: #fdecea; color: var(--danger); }
+
+/* Connexion */
+.login { max-width: 380px; margin: 4rem auto; }
+.login button { width: 100%; margin-top: 1.25rem; }

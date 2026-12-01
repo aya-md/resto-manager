@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion — Resto Agadir{% endblock %}
+
+{% block body %}
+    <section class="login card">
+        <h1>🍲 Resto Agadir</h1>
+        <p class="muted">Connexion du personnel</p>
+
+        {% if error %}
+            <p class="flash flash-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_login') }}">
+            <label for="username">E-mail</label>
+            <input type="email" value="{{ last_username }}" name="_username" id="username" autocomplete="email" required autofocus>
+
+            <label for="password">Mot de passe</label>
+            <input type="password" name="_password" id="password" autocomplete="current-password" required>
+
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+
+            <button type="submit" class="button">Se connecter</button>
+        </form>
+
+        <p class="muted small">
+            Démonstration : <code>gerant@resto.test</code>, <code>serveur1@resto.test</code>,
+            <code>cuisine@resto.test</code> — mot de passe <code>demo1234</code>.
+        </p>
+    </section>
+{% endblock %}
