@@ -1,0 +1,25 @@
+{# Plan de salle : une carte par table, rechargée dans un <turbo-frame>. #}
+<turbo-frame id="floor-tables" target="_top">
+    <div class="tables">
+        {% for table in tables %}
+            {% set order = openOrders[table] ?? null %}
+            {% set ready = order ? order.items|filter(i => i.status.value == 'ready')|length : 0 %}
+            {% set kitchen = order ? order.items|filter(i => i.status.value in ['pending', 'in_progress'])|length : 0 %}
+            {% set basket = order ? order.items|filter(i => i.status.value == 'draft')|length : 0 %}
+
+            <a class="table-card card {{ order ? 'occupied' : 'free' }} {{ ready ? 'has-ready' : '' }}" href="{{ path('floor_table', {table: table}) }}">
+                <strong>Table {{ table }}</strong>
+                {% if not order %}
+                    <span class="muted small">Libre</span>
+                {% else %}
+                    <span class="small">{{ order.waiter.fullName }} · {{ order.createdAt|date('H:i') }}</span>
+                    <span class="small">
+                        {% if ready %}<span class="badge badge-ready">{{ ready }} prêt{{ ready > 1 ? 's' }}</span>{% endif %}
+                        {% if kitchen %}<span class="badge badge-in_progress">{{ kitchen }} en cuisine</span>{% endif %}
+                        {% if basket %}<span class="badge badge-draft">{{ basket }} au panier</span>{% endif %}
+                    </span>
+                {% endif %}
+            </a>
+        {% endfor %}
+    </div>
+</turbo-frame>

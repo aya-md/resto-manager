@@ -4,5 +4,10 @@
 
 {% block body %}
     <h1>Salle</h1>
-    <p class="muted">L'écran de prise de commande arrive à l'étape suivante.</p>
+    <p class="muted small">Choisissez une table. Le plan se met à jour toutes les 10 secondes : les tables avec des plats prêts sont signalées.</p>
+
+    <turbo-frame id="floor-tables" src="{{ path('floor_tables') }}" target="_top"
+                 data-controller="auto-refresh" data-auto-refresh-interval-value="10000">
+        <p class="muted">Chargement…</p>
+    </turbo-frame>
 {% endblock %}

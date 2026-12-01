@@ -32,6 +32,28 @@ class CustomerOrderRepository extends ServiceEntityRepository
     }
 
     /**
+     * Commandes ouvertes, avec leurs lignes, indexées par numéro de table (écran de salle).
+     *
+     * @return array<int, CustomerOrder>
+     */
+    public function findOpenByTable(): array
+    {
+        $orders = $this->createQueryBuilder('o')
+            ->leftJoin('o.items', 'i')->addSelect('i')
+            ->andWhere('o.status = :status')
+            ->setParameter('status', OrderStatus::Open->value)
+            ->getQuery()
+            ->getResult();
+
+        $byTable = [];
+        foreach ($orders as $order) {
+            $byTable[$order->getTableNumber()] = $order;
+        }
+
+        return $byTable;
+    }
+
+    /**
      * Plats visibles en cuisine : envoyés, en préparation ou prêts, du plus ancien au plus récent.
      *
      * @return list<OrderItem>

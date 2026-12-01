@@ -1,0 +1,124 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Table {{ table }} — Resto Agadir{% endblock %}
+
+{% block body %}
+    {% set token = csrf_token('floor-table-' ~ table) %}
+
+    <div class="page-header">
+        <h1>Table {{ table }}</h1>
+        <a class="button secondary" href="{{ path('floor_index') }}">← Plan de salle</a>
+    </div>
+
+    {% if not order %}
+        <section class="card narrow">
+            <p>Cette table est libre.</p>
+            <form method="post" action="{{ path('floor_open', {table: table}) }}">
+                <input type="hidden" name="_token" value="{{ token }}">
+                <button type="submit">Ouvrir la table</button>
+            </form>
+        </section>
+    {% else %}
+        <div class="two-columns">
+            {# --- Carte : plats à la carte et menus --- #}
+            <section>
+                {% for group in menu %}
+                    <h2>{{ group.category.label }}</h2>
+                    <div class="dish-list">
+                        {% for dish in group.dishes %}
+                            {% set isAvailable = available[dish.id] ?? false %}
+                            <form method="post" action="{{ path('floor_add_dish', {table: table}) }}" class="dish-row card" data-dish="{{ dish.name }}">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <input type="hidden" name="dish" value="{{ dish.id }}">
+                                <span class="dish-name">
+                                    {{ dish.name }}
+                                    {% if not isAvailable %}<span class="badge badge-unavailable">Indisponible</span>{% endif %}
+                                </span>
+                                <span class="muted">{{ (dish.priceCents / 100)|number_format(2, ',', ' ') }} DH</span>
+                                <input type="number" name="quantity" value="1" min="1" max="20" aria-label="Quantité" {{ isAvailable ? '' : 'disabled' }}>
+                                <button type="submit" {{ isAvailable ? '' : 'disabled' }}>Ajouter</button>
+                            </form>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+
+                {% if setMenus is not empty %}
+                    <h2>Menus</h2>
+                    {% for entry in setMenus %}
+                        {% set setMenu = entry.menu %}
+                        <form method="post" action="{{ path('floor_add_menu', {table: table}) }}" class="card menu-form" data-menu="{{ setMenu.name }}">
+                            <input type="hidden" name="_token" value="{{ token }}">
+                            <input type="hidden" name="menu" value="{{ setMenu.id }}">
+                            <strong>{{ setMenu.name }}</strong> <span class="muted">{{ (setMenu.priceCents / 100)|number_format(2, ',', ' ') }} DH</span>
+                            {% for group in entry.groups %}
+                                <label>{{ group.category.label }}</label>
+                                {% if group.dishes is empty %}
+                                    <p class="muted small">Aucun plat disponible dans cette catégorie.</p>
+                                {% else %}
+                                    <select name="choices[]">
+                                        {% for dish in group.dishes %}<option value="{{ dish.id }}">{{ dish.name }}</option>{% endfor %}
+                                    </select>
+                                {% endif %}
+                            {% endfor %}
+                            <button type="submit" {{ entry.complete ? '' : 'disabled' }}>Ajouter le menu</button>
+                        </form>
+                    {% endfor %}
+                {% endif %}
+            </section>
+
+            {# --- Commande de la table --- #}
+            <section>
+                <div class="card order-panel">
+                    <h2>Commande</h2>
+                    <p class="muted small">Ouverte à {{ order.createdAt|date('H:i') }} par {{ order.waiter.fullName }}</p>
+
+                    {% if order.items is empty %}
+                        <p class="muted">Aucun plat pour l'instant.</p>
+                    {% else %}
+                        <table>
+                            {% for item in order.items %}
+                                <tr class="{{ item.status.value in ['served', 'cancelled'] ? 'muted' }}">
+                                    <td>
+                                        {{ item.quantity }} × {{ item.dish.name }}
+                                        {% if item.setMenu %}<br><span class="muted small">{{ item.setMenu.name }}</span>{% endif %}
+                                    </td>
+                                    <td><span class="badge badge-{{ item.status.value }}">{{ item.status.label }}</span></td>
+                                    <td class="number">{{ (item.totalPriceCents / 100)|number_format(2, ',', ' ') }} DH</td>
+                                    <td>
+                                        {% if item.status.value == 'ready' %}
+                                            <form method="post" action="{{ path('floor_item', {id: item.id, action: 'serve'}) }}" class="inline">
+                                                <input type="hidden" name="_token" value="{{ token }}">
+                                                <button type="submit">Servi</button>
+                                            </form>
+                                        {% elseif item.status.value in ['draft', 'pending'] %}
+                                            <form method="post" action="{{ path('floor_item', {id: item.id, action: 'cancel'}) }}" class="inline"
+                                                  {% if item.status.value == 'pending' %}data-turbo-confirm="Annuler ce plat ? Les ingrédients seront remis en stock."{% endif %}>
+                                                <input type="hidden" name="_token" value="{{ token }}">
+                                                <button type="submit" class="secondary">{{ item.status.value == 'draft' ? 'Retirer' : 'Annuler' }}</button>
+                                            </form>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </table>
+                        <p class="total">Total : <strong>{{ (order.totalCents / 100)|number_format(2, ',', ' ') }} DH</strong></p>
+                    {% endif %}
+
+                    <div class="actions">
+                        {% if order.items|filter(i => i.status.value == 'draft')|length > 0 %}
+                            <form method="post" action="{{ path('floor_send', {table: table}) }}" class="inline">
+                                <input type="hidden" name="_token" value="{{ token }}">
+                                <button type="submit">Envoyer en cuisine</button>
+                            </form>
+                        {% endif %}
+                        <form method="post" action="{{ path('floor_close', {table: table}) }}" class="inline">
+                            <input type="hidden" name="_token" value="{{ token }}">
+                            <button type="submit" class="secondary" {{ order.canBeClosed ? '' : 'disabled' }}
+                                    title="{{ order.canBeClosed ? '' : 'Tous les plats doivent être servis ou annulés.' }}">Clôturer la table</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    {% endif %}
+{% endblock %}
