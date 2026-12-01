@@ -285,3 +285,10 @@ Annuler un plat envoyé mais pas encore en préparation crée, pour chaque mouve
 - Les droits sont déclarés en un seul endroit, `access_control` dans `security.yaml`, par préfixe d'URL : `/admin` pour le gérant, `/cuisine` pour la cuisine, `/salle` pour les serveurs, et tout le reste exige d'être connecté. Le gérant hérite des deux autres rôles (`role_hierarchy`).
 - Après connexion, la page d'accueil redirige chaque rôle vers son écran.
 - Des tests fonctionnels vérifient les règles par de vraies requêtes HTTP : visiteur anonyme renvoyé vers la connexion, serveur refusé sur le back-office (403), cuisine refusée en salle (403), gérant autorisé partout, et page d'arrivée de chaque rôle.
+
+### R23. Écrans de cuisine et de salle
+- **Cuisine (`/cuisine`)** : un tableau en trois colonnes (en attente, en préparation, prêt). Chaque plat avance d'un clic, par une requête POST protégée par un jeton CSRF propre à la ligne. Le tableau est un *Turbo Frame* rechargé toutes les quelques secondes par un contrôleur Stimulus, sans recharger la page, et jamais pendant une requête en cours. La déclaration de perte est accessible depuis cet écran.
+- **Salle (`/salle`)** : le plan des 15 tables montre les tables libres et occupées. Sur une table, le serveur ouvre la commande, ajoute des plats ou des menus (prix figé au panier, R13), envoie en cuisine, marque les plats servis, annule une ligne et clôture la table.
+- **Toutes les actions passent par les services** (`OrderService`) : les règles (double vérification du stock avec verrou, R17 ; annulation qui reverse la consommation, R18) restent au même endroit, et les écrans ne font qu'afficher.
+- **Après chaque action** : redirection 303 (Post/Redirect/Get), pour qu'un rafraîchissement ne renvoie pas la commande deux fois. Un plat indisponible ou une transition refusée s'affiche en message, jamais en page d'erreur.
+- **Jeton CSRF par table** (`floor-table-N`) pour les actions de salle.
