@@ -4,6 +4,9 @@ namespace App\Controller\Admin;
 
 use App\Entity\Ingredient;
 use App\Enum\Unit;
+use App\Service\UsageChecker;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Action;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Actions;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractCrudController;
 use EasyCorp\Bundle\EasyAdminBundle\Field\AssociationField;
@@ -14,6 +17,10 @@ use EasyCorp\Bundle\EasyAdminBundle\Field\TextField;
 /** @extends AbstractCrudController<Ingredient> */
 final class IngredientCrudController extends AbstractCrudController
 {
+    public function __construct(private readonly UsageChecker $usage)
+    {
+    }
+
     public static function getEntityFqcn(): string
     {
         return Ingredient::class;
@@ -26,6 +33,15 @@ final class IngredientCrudController extends AbstractCrudController
             ->setEntityLabelInPlural('Ingrédients')
             ->setDefaultSort(['name' => 'ASC'])
             ->setHelp(Crud::PAGE_INDEX, 'Le stock et le coût moyen ne se modifient pas ici : ils évoluent par les achats, les commandes, les pertes et les inventaires.');
+    }
+
+    public function configureActions(Actions $actions): Actions
+    {
+        // « Supprimer » n'apparaît que si rien ne référence l'élément ; la clé étrangère reste la garantie.
+        return $actions
+            ->disable(Action::BATCH_DELETE)
+            ->update(Crud::PAGE_INDEX, Action::DELETE, fn (Action $action) => $action
+                ->displayIf(fn (Ingredient $ingredient) => !$this->usage->isIngredientUsed($ingredient->getId())));
     }
 
     public function configureFields(string $pageName): iterable
