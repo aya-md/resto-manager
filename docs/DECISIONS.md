@@ -232,3 +232,17 @@ Un mouvement de stock n'a aucun setter : une erreur se corrige par un nouveau mo
 ### R16. Cycle de vie dans les énumérations
 Les transitions autorisées d'une ligne de commande sont décrites dans l'énumération `OrderItemStatus` (`allowedNext()`), et l'entité refuse toute autre transition. Passer en « envoyé » n'est possible que par `markSent()`, qui fige le coût.
 *Alternative écartée :* le composant Workflow de Symfony, plus puissant mais configuré en YAML, disproportionné pour six statuts.
+
+---
+
+## 2026-12-01 — Envoi en cuisine et annulation
+
+### R17. Double vérification du stock à l'envoi
+L'envoi en cuisine vérifie le stock deux fois :
+1. **avant la transaction**, pour afficher un message clair au serveur (après un échec dans une transaction, Doctrine ferme l'EntityManager et l'écran ne pourrait plus rien afficher) ;
+2. **dans la transaction**, après avoir relu chaque ingrédient avec un verrou (`refresh` en `PESSIMISTIC_WRITE`, soit un `SELECT … FOR UPDATE`). C'est cette seconde vérification qui fait foi : un autre envoi sur les mêmes ingrédients attend la fin de la transaction.
+
+Les ingrédients sont verrouillés dans un ordre fixe (par identifiant) pour éviter les interblocages. Les besoins de tout le panier sont additionnés avant la vérification : deux plats d'un même envoi peuvent se disputer le même ingrédient. Le verrou a été mis en place dans la limite de temps fixée en R4.
+
+### R18. L'annulation restitue exactement ce qui a été consommé
+Annuler un plat envoyé mais pas encore en préparation crée, pour chaque mouvement de consommation de cette ligne, un mouvement de restitution de même quantité et de même coût. On ne recalcule pas à partir de la fiche technique, qui a pu changer entre-temps (R2).
