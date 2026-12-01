@@ -37,7 +37,7 @@ final class DemoCatalog
         'Orange' => ['piece', 'market', 15, 'piece', 200, 120, 60],
         'Persil' => ['g', 'market', 150, 'kg', 2000, 1.5, 1],
         'Coriandre' => ['g', 'market', 150, 'kg', 2000, 1.5, 1],
-        'Menthe fraîche' => ['g', 'market', 200, 'kg', 4000, 0.5, 0],
+        'Menthe fraîche' => ['g', 'market', 200, 'kg', 4000, 1.5, 0.5],
         'Olives vertes' => ['g', 'market', 400, 'kg', 3500, 3, 0],
         'Citron confit' => ['piece', 'market', 8, 'piece', 300, 20, 0],
         // Viandes et volailles
