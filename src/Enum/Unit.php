@@ -15,6 +15,19 @@ enum Unit: string
     case Milliliter = 'ml';
     case Piece = 'piece';
 
+    /** Libellé affiché dans l'interface. */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Kilogram => 'kg',
+            self::Gram => 'g',
+            self::Liter => 'l',
+            self::Centiliter => 'cl',
+            self::Milliliter => 'ml',
+            self::Piece => 'pièce',
+        };
+    }
+
     public function dimension(): Dimension
     {
         return match ($this) {

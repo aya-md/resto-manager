@@ -21,9 +21,11 @@ class Purchase
     private ?int $id = null;
 
     // Pas de onDelete : un fournisseur qui a des achats ne peut pas être supprimé (R10).
+    // Vide seulement le temps de remplir le formulaire de création du back-office.
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private Supplier $supplier;
+    #[Assert\NotNull(message: 'Choisissez un fournisseur.')]
+    private ?Supplier $supplier;
 
     #[ORM\Column(length: 10, enumType: PurchaseStatus::class)]
     private PurchaseStatus $status = PurchaseStatus::Draft;
@@ -40,7 +42,7 @@ class Purchase
     #[Assert\Count(min: 1, minMessage: 'Un achat doit contenir au moins une ligne.')]
     private Collection $lines;
 
-    public function __construct(Supplier $supplier, \DateTimeImmutable $createdAt)
+    public function __construct(?Supplier $supplier, \DateTimeImmutable $createdAt)
     {
         $this->supplier = $supplier;
         $this->createdAt = $createdAt;
@@ -52,7 +54,7 @@ class Purchase
         return $this->id;
     }
 
-    public function getSupplier(): Supplier
+    public function getSupplier(): ?Supplier
     {
         return $this->supplier;
     }
@@ -146,6 +148,6 @@ class Purchase
 
     public function __toString(): string
     {
-        return sprintf('Achat n° %d — %s', $this->id ?? 0, $this->supplier);
+        return sprintf('Achat n° %d — %s', $this->id ?? 0, $this->supplier ?? 'fournisseur à choisir');
     }
 }
