@@ -253,3 +253,10 @@ Annuler un plat envoyé mais pas encore en préparation crée, pour chaque mouve
 - Le réassort de J-7 se fait à des prix 10 % plus élevés, ce qui fait varier le coût moyen pondéré.
 - Situations de démonstration : feuilles de brick périmées (briouates et pastilla indisponibles), menthe et citrons confits sous leur seuil (suggestions de réassort), un inventaire validé avec un écart supérieur à 5 % (oignons), et un service en cours aujourd'hui (tables 3, 8 et 12).
 - Comptes : `gerant@resto.test`, `serveur1@resto.test`, `serveur2@resto.test`, `cuisine@resto.test`, mot de passe de démonstration `demo1234`.
+
+### R20. Back-office avec EasyAdmin 5
+- Écrans de gestion pour la carte (plats et fiches techniques, menus, préparations), les ingrédients, les fournisseurs et les achats. Les lignes de fiche technique et d'achat se saisissent directement dans le formulaire du plat ou de l'achat.
+- Le stock et le coût moyen d'un ingrédient sont affichés mais jamais modifiables à la main (D4, R1). L'unité de base n'est plus modifiable après la création.
+- Mouvements de stock, commandes et comptes sont en lecture seule : les mouvements sont immuables (R15), les commandes se prennent sur l'écran de salle et la création de comptes est au backlog (R7).
+- Un achat se crée en brouillon, se corrige, puis se réceptionne par l'action « Réceptionner ». Une fois réceptionné, il ne peut plus être modifié ni supprimé (R5). Pour que le formulaire de création fonctionne, le fournisseur d'un achat peut être vide en PHP le temps de la saisie ; la validation et la base l'exigent.
+- *Limite connue :* les actions personnalisées d'EasyAdmin sont des liens (requête GET), sans jeton CSRF. Le risque est faible, car le back-office est réservé au gérant connecté, mais une version finale utiliserait un formulaire POST protégé.
