@@ -260,3 +260,18 @@ Annuler un plat envoyé mais pas encore en préparation crée, pour chaque mouve
 - Mouvements de stock, commandes et comptes sont en lecture seule : les mouvements sont immuables (R15), les commandes se prennent sur l'écran de salle et la création de comptes est au backlog (R7).
 - Un achat se crée en brouillon, se corrige, puis se réceptionne par l'action « Réceptionner ». Une fois réceptionné, il ne peut plus être modifié ni supprimé (R5). Pour que le formulaire de création fonctionne, le fournisseur d'un achat peut être vide en PHP le temps de la saisie ; la validation et la base l'exigent.
 - *Limite connue :* les actions personnalisées d'EasyAdmin sont des liens (requête GET), sans jeton CSRF. Le risque est faible, car le back-office est réservé au gérant connecté, mais une version finale utiliserait un formulaire POST protégé.
+
+---
+
+## 2026-12-01 — Livraison (niveau 5)
+
+### R21. Architecture Docker
+- **Trois services** : `database` (MySQL 8.4), `php` (Symfony sur PHP-FPM 8.4) et `web` (Nginx). C'est la séparation demandée par le sujet, et Nginx sert directement les fichiers publics.
+- **Une seule image, deux étapes** (*multi-stage build*) : l'étape `php_app` installe les extensions et les dépendances ; l'étape `web` reprend seulement le dossier `public/` de la première. Les deux conteneurs ont ainsi exactement les mêmes fichiers publics.
+- **Démarrage automatique** : à chaque lancement, le conteneur `php` applique les migrations (base de développement et base de test). Il ne charge les données de démonstration que si la base ne contient encore aucun compte (commande `app:database:is-empty`) : un redémarrage ne réécrase pas les données.
+- **Environnement `dev`** : les données de démonstration et le profileur reposent sur des dépendances de développement. Une mise en production utiliserait l'environnement `prod` et des données réelles.
+- **Pas de secret dans le dépôt** : `APP_SECRET` est généré au premier démarrage du conteneur dans son `.env.local`, exclu de l'image et du dépôt. Les mots de passe MySQL de `compose.yaml` sont des valeurs par défaut d'une base locale jetable, modifiables par variables d'environnement.
+- **Port 8085 par défaut** plutôt que 8080, souvent déjà occupé sur un poste de développeur (constaté sur le nôtre). Modifiable par `APP_HTTP_PORT`.
+- **Pièges évités** : PHP-FPM efface par défaut les variables d'environnement (`clear_env = no` les transmet à Symfony) ; le contrôle de santé de MySQL passe par TCP, car pendant son initialisation MySQL n'écoute pas encore le réseau ; tout tourne sous l'utilisateur `www-data`, pour qu'aucun fichier de cache n'appartienne à `root`. `APP_ENV` n'est pas fixé dans l'image : une variable d'environnement réelle l'emporterait sur la configuration de PHPUnit et les tests démarreraient en `dev` (erreur constatée puis corrigée).
+- Le chargement des données de démonstration se fait sans le mode debug (`--no-debug`), qui garde chaque requête SQL en mémoire.
+- **Test sur installation vierge (01/12/2026)** : clone neuf du dépôt, volumes vides, autres ports. Migrations des deux bases, chargement automatique des données de démonstration, back-office accessible et 91 tests au vert dans le conteneur.
