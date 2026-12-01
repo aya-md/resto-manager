@@ -22,6 +22,8 @@ erDiagram
     ORDER_ITEM |o--o{ STOCK_MOVEMENT : "provoque"
     INVENTORY ||--|{ INVENTORY_LINE : "compte"
     INGREDIENT ||--o{ INVENTORY_LINE : "compté dans"
+    USER ||--o{ STOCK_MOVEMENT : "saisit"
+    USER ||--o{ INVENTORY : "réalise"
 
     SUPPLIER {
         string name
@@ -61,6 +63,7 @@ erDiagram
     }
     USER {
         string email
+        string fullName "nom affiché"
         json roles "ROLE_WAITER | ROLE_KITCHEN | ROLE_MANAGER"
         string password "haché"
     }
@@ -79,12 +82,13 @@ erDiagram
         enum type "purchase | consumption | loss | adjustment | cancellation"
         float quantity "signée, en unité de base"
         float unitCost
-        string reason "motif (obligatoire pour une perte)"
+        enum lossReason "casse | péremption | erreur cuisine (pertes uniquement)"
+        string comment "facultatif"
         datetime createdAt
     }
     PURCHASE {
         enum status "draft | received"
-        datetime orderedAt
+        datetime createdAt
         datetime receivedAt
     }
     PURCHASE_LINE {
@@ -94,7 +98,7 @@ erDiagram
     }
     INVENTORY {
         enum status "draft | validated"
-        datetime createdAt
+        datetime startedAt "instantané du stock théorique"
         datetime validatedAt
     }
     INVENTORY_LINE {
