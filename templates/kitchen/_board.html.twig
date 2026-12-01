@@ -1,0 +1,51 @@
+{# Contenu du <turbo-frame> de l'écran cuisine : Turbo remplace le cadre par celui de même id. #}
+<turbo-frame id="kitchen-board">
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}
+            <p class="flash flash-{{ type }}">{{ message }}</p>
+        {% endfor %}
+    {% endfor %}
+
+    <div class="board">
+        {% for column in columns %}
+            <section class="column">
+                <h2>{{ column.status.label }} <span class="badge badge-{{ column.status.value }}">{{ column.items|length }}</span></h2>
+
+                {% for item in column.items %}
+                    <article class="ticket card">
+                        <header>
+                            <strong>Table {{ item.customerOrder.tableNumber }}</strong>
+                            <span class="muted small">envoyé à {{ item.sentAt|date('H:i') }}</span>
+                        </header>
+                        <p class="dish">{{ item.quantity }} × {{ item.dish.name }}</p>
+                        {% if item.setMenu %}<p class="muted small">{{ item.setMenu.name }}</p>{% endif %}
+
+                        <div class="actions">
+                            {% set token = csrf_token('kitchen-item-' ~ item.id) %}
+                            {% if item.status.value == 'pending' %}
+                                <form method="post" action="{{ path('kitchen_advance', {id: item.id, status: 'in_progress'}) }}" class="inline">
+                                    <input type="hidden" name="_token" value="{{ token }}">
+                                    <button type="submit">Commencer</button>
+                                </form>
+                            {% elseif item.status.value == 'in_progress' %}
+                                <form method="post" action="{{ path('kitchen_advance', {id: item.id, status: 'ready'}) }}" class="inline">
+                                    <input type="hidden" name="_token" value="{{ token }}">
+                                    <button type="submit">Prêt</button>
+                                </form>
+                                <form method="post" action="{{ path('kitchen_advance', {id: item.id, status: 'cancelled'}) }}" class="inline"
+                                      data-turbo-confirm="Annuler ce plat ? Les ingrédients déjà utilisés ne seront pas remis en stock.">
+                                    <input type="hidden" name="_token" value="{{ token }}">
+                                    <button type="submit" class="secondary">Annuler</button>
+                                </form>
+                            {% else %}
+                                <span class="muted small">En attente du serveur</span>
+                            {% endif %}
+                        </div>
+                    </article>
+                {% else %}
+                    <p class="muted">Rien pour l'instant.</p>
+                {% endfor %}
+            </section>
+        {% endfor %}
+    </div>
+</turbo-frame>

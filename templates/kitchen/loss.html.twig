@@ -1,0 +1,23 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Déclarer une perte — Resto Agadir{% endblock %}
+
+{% block body %}
+    <h1>Déclarer une perte</h1>
+    <p class="muted">Casse, péremption ou erreur en cuisine : le stock est diminué et la perte est valorisée au coût moyen.</p>
+
+    <section class="card narrow">
+        {{ form_start(form) }}
+            {{ form_errors(form) }}
+            {{ form_row(form.ingredient) }}
+            <div class="row">
+                <div>{{ form_row(form.quantity) }}</div>
+                <div>{{ form_row(form.unit) }}</div>
+            </div>
+            {{ form_row(form.reason) }}
+            {{ form_row(form.comment) }}
+            <button type="submit">Enregistrer la perte</button>
+            <a class="button secondary" href="{{ path('kitchen_index') }}">Retour</a>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

@@ -3,6 +3,14 @@
 {% block title %}Cuisine — Resto Agadir{% endblock %}
 
 {% block body %}
-    <h1>Cuisine</h1>
-    <p class="muted">L'écran cuisine arrive à l'étape suivante.</p>
+    <div class="page-header">
+        <h1>Cuisine</h1>
+        <a class="button secondary" href="{{ path('kitchen_loss') }}">Déclarer une perte</a>
+    </div>
+    <p class="muted small">Mise à jour automatique toutes les 5 secondes.</p>
+
+    <turbo-frame id="kitchen-board" src="{{ path('kitchen_board') }}"
+                 data-controller="auto-refresh" data-auto-refresh-interval-value="5000">
+        <p class="muted">Chargement…</p>
+    </turbo-frame>
 {% endblock %}

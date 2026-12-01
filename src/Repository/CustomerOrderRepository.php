@@ -3,6 +3,8 @@
 namespace App\Repository;
 
 use App\Entity\CustomerOrder;
+use App\Entity\OrderItem;
+use App\Enum\OrderItemStatus;
 use App\Enum\OrderStatus;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
@@ -27,5 +29,20 @@ class CustomerOrderRepository extends ServiceEntityRepository
             ->setParameter('status', OrderStatus::Open->value)
             ->getQuery()
             ->getOneOrNullResult();
+    }
+
+    /**
+     * Plats visibles en cuisine : envoyés, en préparation ou prêts, du plus ancien au plus récent.
+     *
+     * @return list<OrderItem>
+     */
+    public function findItemsForKitchen(): array
+    {
+        return $this->getEntityManager()->createQuery(
+            'SELECT i, o, d FROM '.OrderItem::class.' i JOIN i.customerOrder o JOIN i.dish d
+             WHERE i.status IN (:statuses) ORDER BY i.sentAt ASC, i.id ASC'
+        )
+            ->setParameter('statuses', [OrderItemStatus::Pending->value, OrderItemStatus::InProgress->value, OrderItemStatus::Ready->value])
+            ->getResult();
     }
 }

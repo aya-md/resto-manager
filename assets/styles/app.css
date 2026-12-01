@@ -75,3 +75,21 @@ tr.negative td { color: var(--danger); }
 /* Connexion */
 .login { max-width: 380px; margin: 4rem auto; }
 .login button { width: 100%; margin-top: 1.25rem; }
+
+/* En-tête de page avec bouton */
+.page-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.page-header h1 { margin: 0; }
+.narrow { max-width: 560px; }
+.row { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+input[type="radio"], input[type="checkbox"] { width: auto; margin-right: .35rem; }
+ul { padding-left: 1.2rem; }
+form ul li { color: var(--danger); }
+
+/* Écran cuisine : trois colonnes */
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: start; }
+.column h2 { margin-top: .5rem; }
+.ticket { margin-bottom: .75rem; }
+.ticket header { display: flex; justify-content: space-between; align-items: baseline; }
+.ticket .dish { font-size: 1.15rem; font-weight: 600; margin: .5rem 0; }
+.ticket .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+@media (max-width: 800px) { .board { grid-template-columns: 1fr; } }
