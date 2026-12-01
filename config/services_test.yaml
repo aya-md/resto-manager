@@ -1,0 +1,11 @@
+# Environnement de test uniquement : les services métier sont rendus publics pour que les tests
+# d'intégration puissent les récupérer dans le conteneur. Sinon, Symfony supprime à la compilation
+# les services privés qu'aucun contrôleur n'utilise encore.
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: true
+
+    App\Service\:
+        resource: '../src/Service/'
