@@ -16,7 +16,7 @@ final class HomeController extends AbstractController
     public function index(): Response
     {
         return match (true) {
-            $this->isGranted(User::ROLE_MANAGER) => $this->redirectToRoute('admin'),
+            $this->isGranted(User::ROLE_MANAGER) => $this->redirectToRoute('dashboard'),
             $this->isGranted(User::ROLE_KITCHEN) => $this->redirectToRoute('kitchen_index'),
             default => $this->redirectToRoute('floor_index'),
         };

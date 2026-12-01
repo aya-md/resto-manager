@@ -54,6 +54,27 @@ class CustomerOrderRepository extends ServiceEntityRepository
     }
 
     /**
+     * Ventes servies par plat depuis une date (tableau de bord) : quantités, chiffre d'affaires et coût réel,
+     * calculé avec les coûts figés à l'envoi en cuisine (Q1). Triées de la meilleure vente à la moins bonne.
+     *
+     * @return list<array{dishId: int, name: string, quantity: int|string, revenueCents: int|string, cost: float|string|null}>
+     */
+    public function salesByDishSince(\DateTimeImmutable $since): array
+    {
+        return $this->getEntityManager()->createQuery(
+            'SELECT d.id AS dishId, d.name AS name, SUM(i.quantity) AS quantity,
+                    SUM(i.quantity * i.unitPriceCents) AS revenueCents, SUM(i.quantity * i.unitCost) AS cost
+             FROM '.OrderItem::class.' i JOIN i.dish d
+             WHERE i.status = :served AND i.sentAt >= :since
+             GROUP BY d.id, d.name
+             ORDER BY quantity DESC, d.name ASC'
+        )
+            ->setParameter('served', OrderItemStatus::Served->value)
+            ->setParameter('since', $since)
+            ->getArrayResult();
+    }
+
+    /**
      * Plats visibles en cuisine : envoyés, en préparation ou prêts, du plus ancien au plus récent.
      *
      * @return list<OrderItem>

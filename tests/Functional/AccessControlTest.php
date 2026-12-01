@@ -81,7 +81,7 @@ final class AccessControlTest extends WebTestCase
 
     public static function landingPages(): iterable
     {
-        yield 'gérant → back-office' => [User::ROLE_MANAGER, '/admin'];
+        yield 'gérant → tableau de bord' => [User::ROLE_MANAGER, '/tableau-de-bord'];
         yield 'cuisine → écran cuisine' => [User::ROLE_KITCHEN, '/cuisine'];
         yield 'serveur → écran de salle' => [User::ROLE_WAITER, '/salle'];
     }

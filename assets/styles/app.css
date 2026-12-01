@@ -113,3 +113,13 @@ form ul li { color: var(--danger); }
 .total { text-align: right; font-size: 1.1rem; }
 tr.muted td { color: var(--muted); }
 @media (max-width: 900px) { .two-columns { grid-template-columns: 1fr; } .order-panel { position: static; } }
+
+/* Tableau de bord */
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem; }
+.kpi { display: flex; flex-direction: column; gap: .25rem; }
+.kpi strong { font-size: 1.5rem; }
+.margins td, .margins th { font-size: .9rem; }
+.best-sellers { padding-left: 2.2rem; }
+.best-sellers li { margin: .35rem 0; }
+.restock h3 { margin: .75rem 0 .25rem; font-size: 1rem; }
+@media (max-width: 900px) { .kpis { grid-template-columns: 1fr; } }

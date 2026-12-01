@@ -1,0 +1,93 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Tableau de bord — Resto Agadir{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <h1>Tableau de bord</h1>
+        <span class="muted">{{ periodDays }} derniers jours (depuis le {{ since|date('d/m/Y') }})</span>
+    </div>
+
+    <div class="kpis">
+        <div class="card kpi">
+            <span class="muted small">Chiffre d'affaires servi</span>
+            <strong>{{ revenue|number_format(2, ',', ' ') }} DH</strong>
+        </div>
+        <div class="card kpi">
+            <span class="muted small">Marge réalisée</span>
+            <strong>{{ realizedMargin|number_format(2, ',', ' ') }} DH</strong>
+            {% if realizedMarginRate is not null %}<span class="small">{{ realizedMarginRate|number_format(1, ',', ' ') }} % du chiffre d'affaires</span>{% endif %}
+        </div>
+        <div class="card kpi">
+            <span class="muted small">Coût des pertes déclarées</span>
+            <strong>{{ losses|number_format(2, ',', ' ') }} DH</strong>
+        </div>
+    </div>
+
+    <div class="two-columns">
+        <section>
+            <h2>Marge par plat</h2>
+            <p class="muted small">Marge théorique : prix de vente moins le coût d'une portion au coût moyen actuel. Marge réalisée : sur les plats servis, avec le coût figé à l'envoi en cuisine (Q1).</p>
+            <table class="margins">
+                <thead>
+                    <tr>
+                        <th>Plat</th>
+                        <th class="number">Prix</th>
+                        <th class="number">Coût</th>
+                        <th class="number">Marge</th>
+                        <th class="number">Vendus</th>
+                        <th class="number">Marge réalisée</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in dishRows %}
+                        <tr class="{{ row.margin is not null and row.margin < 0 ? 'negative' }}">
+                            <td>
+                                {{ row.dish.name }}
+                                {% if not row.available %}<span class="badge badge-unavailable">Indisponible</span>{% endif %}
+                            </td>
+                            <td class="number">{{ row.price|number_format(2, ',', ' ') }}</td>
+                            {% if row.cost is null %}
+                                <td class="number muted" colspan="2">Non calculable (ingrédient sans prix)</td>
+                            {% else %}
+                                <td class="number">{{ row.cost|number_format(2, ',', ' ') }}</td>
+                                <td class="number">{{ row.margin|number_format(2, ',', ' ') }} <span class="muted small">({{ row.marginRate|number_format(0) }} %)</span></td>
+                            {% endif %}
+                            <td class="number">{{ row.sold }}</td>
+                            <td class="number">{{ row.realizedMargin is null ? '—' : row.realizedMargin|number_format(2, ',', ' ') }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <section>
+            <h2>Meilleures ventes</h2>
+            <ol class="card best-sellers">
+                {% for sale in bestSellers %}
+                    <li><strong>{{ sale.name }}</strong> <span class="muted">— {{ sale.quantity }} vendus, {{ sale.revenue|number_format(2, ',', ' ') }} DH</span></li>
+                {% else %}
+                    <li class="muted">Aucune vente sur la période.</li>
+                {% endfor %}
+            </ol>
+
+            <h2>Réapprovisionnement</h2>
+            <div class="card restock">
+                {% for supplier, suggestions in restock %}
+                    <h3>{{ supplier }}</h3>
+                    <ul>
+                        {% for suggestion in suggestions %}
+                            <li>
+                                <strong>{{ suggestion.ingredient.name }}</strong> : commander {{ suggestion.displayQuantity }}
+                                <span class="muted small">(stock {{ suggestion.ingredient.stockQuantity|number_format(0, ',', ' ') }} / seuil {{ suggestion.ingredient.alertThreshold|number_format(0, ',', ' ') }} {{ suggestion.ingredient.baseUnit.label }})</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="muted">Aucun ingrédient sous son seuil.</p>
+                {% endfor %}
+                <p class="muted small">Règle : tout ingrédient au seuil ou en dessous est proposé pour remonter à deux fois son seuil (R5).</p>
+            </div>
+        </section>
+    </div>
+{% endblock %}

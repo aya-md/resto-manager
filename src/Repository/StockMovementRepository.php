@@ -4,6 +4,7 @@ namespace App\Repository;
 
 use App\Entity\Ingredient;
 use App\Entity\StockMovement;
+use App\Enum\StockMovementType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -33,6 +34,19 @@ class StockMovementRepository extends ServiceEntityRepository
             ->andWhere('m.ingredient IN (:ingredients)')
             ->andWhere('m.createdAt >= :since')
             ->setParameter('ingredients', $ingredients)
+            ->setParameter('since', $since)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /** Valeur des pertes déclarées depuis une date, en DH (nombre négatif : c'est une sortie de stock). */
+    public function lossValueSince(\DateTimeImmutable $since): float
+    {
+        return (float) $this->createQueryBuilder('m')
+            ->select('COALESCE(SUM(m.quantity * m.unitCost), 0)')
+            ->andWhere('m.type = :loss')
+            ->andWhere('m.createdAt >= :since')
+            ->setParameter('loss', StockMovementType::Loss->value)
             ->setParameter('since', $since)
             ->getQuery()
             ->getSingleScalarResult();

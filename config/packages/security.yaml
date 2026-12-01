@@ -34,6 +34,7 @@ security:
     access_control:
         - { path: ^/login$, roles: PUBLIC_ACCESS }
         - { path: ^/admin, roles: ROLE_MANAGER }
+        - { path: ^/tableau-de-bord, roles: ROLE_MANAGER }
         - { path: ^/cuisine, roles: ROLE_KITCHEN }
         - { path: ^/salle, roles: ROLE_WAITER }
         - { path: ^/, roles: ROLE_USER }

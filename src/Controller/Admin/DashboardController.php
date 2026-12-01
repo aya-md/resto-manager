@@ -32,6 +32,8 @@ final class DashboardController extends AbstractDashboardController
 
     public function configureMenuItems(): iterable
     {
+        yield MenuItem::linkToRoute('Tableau de bord', 'fa fa-chart-line', 'dashboard');
+
         yield MenuItem::section('Carte');
         yield MenuItem::linkTo(DishCrudController::class, 'Plats', 'fa fa-utensils');
         yield MenuItem::linkTo(SetMenuCrudController::class, 'Menus', 'fa fa-list');
