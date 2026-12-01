@@ -292,3 +292,11 @@ Annuler un plat envoyé mais pas encore en préparation crée, pour chaque mouve
 - **Toutes les actions passent par les services** (`OrderService`) : les règles (double vérification du stock avec verrou, R17 ; annulation qui reverse la consommation, R18) restent au même endroit, et les écrans ne font qu'afficher.
 - **Après chaque action** : redirection 303 (Post/Redirect/Get), pour qu'un rafraîchissement ne renvoie pas la commande deux fois. Un plat indisponible ou une transition refusée s'affiche en message, jamais en page d'erreur.
 - **Jeton CSRF par table** (`floor-table-N`) pour les actions de salle.
+
+### R24. Tableau de bord du gérant
+- **Période** : les 14 derniers jours, ce qui correspond à l'historique des données de démonstration.
+- **Indicateurs** : chiffre d'affaires servi, marge réalisée et coût des pertes déclarées (Q2).
+- **Marge par plat**, deux valeurs : la marge **théorique** (prix moins coût d'une portion au coût moyen actuel), qui sert à fixer les prix, et la marge **réalisée** sur les plats servis, calculée avec le coût figé à l'envoi en cuisine (Q1). Les plats sont triés de la marge la plus faible à la plus forte ; une marge négative est en rouge (R3) ; un plat dont un ingrédient n'a pas encore de prix affiche « Non calculable » (R1).
+- **Meilleures ventes** : les 5 plats les plus servis, avec leur chiffre d'affaires.
+- **Réapprovisionnement** : les ingrédients au seuil ou en dessous, avec la quantité pour remonter à deux fois le seuil, regroupés par fournisseur (R5). La règle est couverte par des tests unitaires.
+- Le gérant arrive sur ce tableau de bord après connexion ; le back-office reste accessible depuis le menu.
