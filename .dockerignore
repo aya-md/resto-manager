@@ -1,0 +1,11 @@
+# Fichiers exclus de l'image Docker : secrets locaux, dépendances et fichiers générés.
+.git
+.env.local
+.env.*.local
+vendor
+var
+public/bundles
+public/assets
+assets/vendor
+.phpunit.cache
+.DS_Store
