@@ -275,3 +275,13 @@ Annuler un plat envoyé mais pas encore en préparation crée, pour chaque mouve
 - **Pièges évités** : PHP-FPM efface par défaut les variables d'environnement (`clear_env = no` les transmet à Symfony) ; le contrôle de santé de MySQL passe par TCP, car pendant son initialisation MySQL n'écoute pas encore le réseau ; tout tourne sous l'utilisateur `www-data`, pour qu'aucun fichier de cache n'appartienne à `root`. `APP_ENV` n'est pas fixé dans l'image : une variable d'environnement réelle l'emporterait sur la configuration de PHPUnit et les tests démarreraient en `dev` (erreur constatée puis corrigée).
 - Le chargement des données de démonstration se fait sans le mode debug (`--no-debug`), qui garde chaque requête SQL en mémoire.
 - **Test sur installation vierge (01/12/2026)** : clone neuf du dépôt, volumes vides, autres ports. Migrations des deux bases, chargement automatique des données de démonstration, back-office accessible et 91 tests au vert dans le conteneur.
+
+---
+
+## 2026-12-01 — Niveau 3 : comptes et rôles
+
+### R22. Connexion et contrôle d'accès
+- Connexion par formulaire (`form_login` de Symfony) avec protection CSRF. La vérification du mot de passe est faite par le pare-feu, pas par notre code.
+- Les droits sont déclarés en un seul endroit, `access_control` dans `security.yaml`, par préfixe d'URL : `/admin` pour le gérant, `/cuisine` pour la cuisine, `/salle` pour les serveurs, et tout le reste exige d'être connecté. Le gérant hérite des deux autres rôles (`role_hierarchy`).
+- Après connexion, la page d'accueil redirige chaque rôle vers son écran.
+- Des tests fonctionnels vérifient les règles par de vraies requêtes HTTP : visiteur anonyme renvoyé vers la connexion, serveur refusé sur le back-office (403), cuisine refusée en salle (403), gérant autorisé partout, et page d'arrivée de chaque rôle.
