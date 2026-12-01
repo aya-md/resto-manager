@@ -14,7 +14,7 @@ final class Version20261201155103 extends AbstractMigration
 {
     public function getDescription(): string
     {
-        return '';
+        return 'Menus, utilisateurs, commandes et lignes de commande';
     }
 
     public function up(Schema $schema): void
