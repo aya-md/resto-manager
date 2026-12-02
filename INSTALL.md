@@ -34,7 +34,14 @@ Les lancements suivants sont rapides : les données sont conservées et ne sont 
 
 | Écran | Adresse |
 |---|---|
-| Back-office (carte, fiches techniques, stock, achats) | http://localhost:8085/admin |
+| Connexion | http://localhost:8085/login |
+| Salle : plan des tables et prise de commande (serveur) | http://localhost:8085/salle |
+| Cuisine : plats à préparer et pertes (cuisine) | http://localhost:8085/cuisine |
+| Tableau de bord : marges, ventes, réapprovisionnement (gérant) | http://localhost:8085/tableau-de-bord |
+| Inventaires (gérant) | http://localhost:8085/inventaires |
+| Back-office : carte, fiches techniques, stock, achats (gérant) | http://localhost:8085/admin |
+
+Après connexion, chaque rôle arrive directement sur son écran.
 
 ## Comptes de démonstration
 
