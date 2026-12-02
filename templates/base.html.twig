@@ -17,7 +17,7 @@
                 <nav>
                     {% if is_granted('ROLE_WAITER') %}<a href="{{ path('floor_index') }}">Salle</a>{% endif %}
                     {% if is_granted('ROLE_KITCHEN') %}<a href="{{ path('kitchen_index') }}">Cuisine</a>{% endif %}
-                    {% if is_granted('ROLE_MANAGER') %}<a href="{{ path('dashboard') }}">Tableau de bord</a><a href="{{ path('admin') }}">Back-office</a>{% endif %}
+                    {% if is_granted('ROLE_MANAGER') %}<a href="{{ path('dashboard') }}">Tableau de bord</a><a href="{{ path('inventory_index') }}">Inventaires</a><a href="{{ path('admin') }}">Back-office</a>{% endif %}
                 </nav>
                 <span class="user">{{ app.user.fullName }} · <a href="{{ path('app_logout') }}">Déconnexion</a></span>
             </header>

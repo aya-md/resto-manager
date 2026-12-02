@@ -1,0 +1,68 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inventaire du {{ inventory.startedAt|date('d/m/Y') }} — Resto Agadir{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <h1>Inventaire du {{ inventory.startedAt|date('d/m/Y à H:i') }}</h1>
+        <a class="button secondary" href="{{ path('inventory_index') }}">← Inventaires</a>
+    </div>
+
+    {% if inventory.validated %}
+        <p class="muted">Validé le {{ inventory.validatedAt|date('d/m/Y à H:i') }}. Le stock des lignes comptées a été ajusté ; l'inventaire n'est plus modifiable.</p>
+    {% else %}
+        <p class="muted">Saisissez la quantité comptée en unité de base (g, ml ou pièce). Une ligne laissée vide n'est pas comptée et ne change pas le stock. Les écarts de plus de 5 % sont surlignés.</p>
+    {% endif %}
+
+    <form method="post" action="{{ path('inventory_count', {id: inventory.id}) }}">
+        <input type="hidden" name="_token" value="{{ csrf_token('inventory-' ~ inventory.id) }}">
+        <table class="inventory">
+            <thead>
+                <tr>
+                    <th>Ingrédient</th>
+                    <th class="number">Stock attendu</th>
+                    <th class="number">Compté</th>
+                    <th class="number">Écart</th>
+                    <th class="number">Valeur de l'écart</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in inventory.lines %}
+                    {% set unit = line.ingredient.baseUnit.label %}
+                    <tr class="{{ line.significant ? 'significant' }}" data-ingredient="{{ line.ingredient.name }}">
+                        <td>{{ line.ingredient.name }}</td>
+                        <td class="number">{{ line.theoreticalQty|number_format(1, ',', ' ') }} {{ unit }}</td>
+                        <td class="number">
+                            {% if inventory.validated %}
+                                {{ line.counted ? line.countedQty|number_format(1, ',', ' ') ~ ' ' ~ unit : '—' }}
+                            {% else %}
+                                <input type="number" class="count-input" name="counted[{{ line.id }}]" value="{{ line.countedQty }}" min="0" step="any"> {{ unit }}
+                            {% endif %}
+                        </td>
+                        <td class="number">
+                            {% if line.counted %}
+                                {{ line.variance|number_format(1, ',', ' ') }} {{ unit }}
+                                {% if line.variancePercent is not null %}<span class="small">({{ line.variancePercent|number_format(1, ',', ' ') }} %)</span>{% endif %}
+                            {% else %}—{% endif %}
+                        </td>
+                        <td class="number">{{ line.varianceValue is null ? '—' : line.varianceValue|number_format(2, ',', ' ') ~ ' DH' }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr>
+                    <th colspan="4">Valeur totale des écarts (au coût moyen actuel)</th>
+                    <th class="number">{{ inventory.totalVarianceValue|number_format(2, ',', ' ') }} DH</th>
+                </tr>
+            </tfoot>
+        </table>
+
+        {% if not inventory.validated %}
+            <div class="actions">
+                <button type="submit" name="action" value="save" class="secondary">Enregistrer le comptage</button>
+                <button type="submit" name="action" value="validate">Valider l'inventaire</button>
+            </div>
+            <p class="muted small">La validation crée un ajustement de stock pour chaque ligne comptée qui présente un écart. Elle est définitive.</p>
+        {% endif %}
+    </form>
+{% endblock %}

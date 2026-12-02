@@ -44,6 +44,7 @@ final class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(SupplierCrudController::class, 'Fournisseurs', 'fa fa-truck');
         yield MenuItem::linkTo(PurchaseCrudController::class, 'Achats', 'fa fa-cart-shopping');
         yield MenuItem::linkTo(StockMovementCrudController::class, 'Mouvements de stock', 'fa fa-right-left');
+        yield MenuItem::linkToRoute('Inventaires', 'fa fa-clipboard-check', 'inventory_index');
 
         yield MenuItem::section('Salle');
         yield MenuItem::linkTo(CustomerOrderCrudController::class, 'Commandes', 'fa fa-receipt');

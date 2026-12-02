@@ -1,0 +1,52 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Inventaires — Resto Agadir{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <h1>Inventaires</h1>
+    </div>
+
+    <div class="card">
+        {% if draft %}
+            <p>Un inventaire est en cours depuis le {{ draft.startedAt|date('d/m/Y à H:i') }}.</p>
+            <a class="button" href="{{ path('inventory_show', {id: draft.id}) }}">Continuer le comptage</a>
+        {% else %}
+            <form method="post" action="{{ path('inventory_start') }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('inventory-start') }}">
+                <button type="submit">Démarrer un inventaire</button>
+            </form>
+        {% endif %}
+        <p class="muted small">Le stock attendu de chaque ingrédient est figé au démarrage. Pendant le comptage, ne recevez pas d'achat et ne déclarez pas de perte sur les ingrédients comptés : la validation serait refusée, car les écarts seraient faux (R6).</p>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Démarré le</th>
+                <th>Par</th>
+                <th>Statut</th>
+                <th class="number">Lignes comptées</th>
+                <th class="number">Écarts de plus de 5 %</th>
+                <th class="number">Valeur des écarts</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for inventory in inventories %}
+                {% set lines = inventory.lines.toArray %}
+                <tr>
+                    <td>{{ inventory.startedAt|date('d/m/Y H:i') }}</td>
+                    <td>{{ inventory.createdBy.fullName }}</td>
+                    <td><span class="badge {{ inventory.validated ? 'badge-served' : 'badge-draft' }}">{{ inventory.status.label }}</span></td>
+                    <td class="number">{{ lines|filter(l => l.counted)|length }} / {{ lines|length }}</td>
+                    <td class="number">{{ lines|filter(l => l.significant)|length }}</td>
+                    <td class="number">{{ inventory.totalVarianceValue|number_format(2, ',', ' ') }} DH</td>
+                    <td><a href="{{ path('inventory_show', {id: inventory.id}) }}">Voir</a></td>
+                </tr>
+            {% else %}
+                <tr><td colspan="7" class="muted">Aucun inventaire pour l'instant.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

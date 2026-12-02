@@ -123,3 +123,9 @@ tr.muted td { color: var(--muted); }
 .best-sellers li { margin: .35rem 0; }
 .restock h3 { margin: .75rem 0 .25rem; font-size: 1rem; }
 @media (max-width: 900px) { .kpis { grid-template-columns: 1fr; } }
+
+/* Inventaire, et marges négatives du tableau de bord */
+tr.negative td { color: var(--danger); }
+tr.significant td { background: #fff4e5; }
+.count-input { width: 8rem; text-align: right; }
+.actions { display: flex; gap: .5rem; margin-top: 1rem; }
