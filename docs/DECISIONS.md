@@ -300,3 +300,9 @@ Annuler un plat envoyé mais pas encore en préparation crée, pour chaque mouve
 - **Meilleures ventes** : les 5 plats les plus servis, avec leur chiffre d'affaires.
 - **Réapprovisionnement** : les ingrédients au seuil ou en dessous, avec la quantité pour remonter à deux fois le seuil, regroupés par fournisseur (R5). La règle est couverte par des tests unitaires.
 - Le gérant arrive sur ce tableau de bord après connexion ; le back-office reste accessible depuis le menu.
+
+### R25. Contrôle des secrets dans l'historique (2 décembre 2026)
+- **Scan** de tout l'historique avec gitleaks (61 commits) : **une seule fuite**, l'ancien `APP_SECRET` de développement que `symfony new` avait écrit dans `.env.dev` au premier commit (cf. D11).
+- **Impact limité** : cette clé ne servait qu'en développement local, pour signer les jetons CSRF et les sessions. Elle n'a jamais été utilisée dans un déploiement ; elle a été retirée et remplacée (vérifié : absente du code actuel et de `.env.local`). Chaque installation Docker génère son propre secret.
+- **Historique conservé tel quel** : le réécrire exigerait un push forcé, contraire à la règle du projet, et ne servirait à rien puisque le dépôt est public. La bonne pratique est de remplacer le secret, ce qui est fait.
+- **`.gitleaksignore`** enregistre cette fuite connue : un nouveau scan ne doit plus rien trouver. Commande : `docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact`.
