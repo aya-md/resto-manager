@@ -306,3 +306,10 @@ Annuler un plat envoyé mais pas encore en préparation crée, pour chaque mouve
 - **Impact limité** : cette clé ne servait qu'en développement local, pour signer les jetons CSRF et les sessions. Elle n'a jamais été utilisée dans un déploiement ; elle a été retirée et remplacée (vérifié : absente du code actuel et de `.env.local`). Chaque installation Docker génère son propre secret.
 - **Historique conservé tel quel** : le réécrire exigerait un push forcé, contraire à la règle du projet, et ne servirait à rien puisque le dépôt est public. La bonne pratique est de remplacer le secret, ce qui est fait.
 - **`.gitleaksignore`** enregistre cette fuite connue : un nouveau scan ne doit plus rien trouver. Commande : `docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:latest git /repo --redact`.
+
+### R26. Écran d'inventaire (2 décembre 2026)
+- **Constat** : la logique de l'inventaire (R6) était écrite et testée, mais aucun écran ne permettait au gérant de l'utiliser. Corrigé avant la livraison.
+- **Écran Symfony + Twig** plutôt qu'EasyAdmin : compter une cinquantaine d'ingrédients est un seul long formulaire, qu'EasyAdmin gère mal. Accessible depuis la barre du haut et le menu du back-office (`/inventaires`, gérant uniquement).
+- **Déroulé** : démarrer (stock attendu figé), saisir les quantités comptées (enregistrables en plusieurs fois), valider. Un seul inventaire en cours à la fois.
+- **Toutes les règles restent dans `InventoryService`** : lignes vides non comptées, refus si le stock a bougé pendant le comptage, refus d'un excédent sur un ingrédient sans coût. L'écran affiche le refus en message.
+- **Tests fonctionnels** : validation avec ajustement du stock, refus après une perte pendant le comptage, accès refusé au serveur.
